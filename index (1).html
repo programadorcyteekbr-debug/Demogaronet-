@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Gato-netPro</title>
+
+<style>
+:root{
+  --neon:#00f7ff;
+  --neon2:#7a00ff;
+  --bg:#05060b;
+  --card:#0b0f1a;
+  --txt:#e6faff;
+  --muted:#9fdfe6;
+}
+
+*{box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+
+html,body{height:100%}
+
+body{
+  margin:0;
+  background:radial-gradient(circle at top,#0a0f2a,#020208);
+  color:var(--txt);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+
+/* Header */
+header{
+  padding:18px;
+  text-align:center;
+  background:linear-gradient(90deg,var(--neon2),var(--neon));
+  color:#000;
+  font-size:22px;
+  font-weight:bold;
+  letter-spacing:1px;
+}
+
+/* Sections */
+.container{max-width:920px;margin:16px auto;padding:0 12px}
+.section{
+  margin:16px 0;
+  padding:16px;
+  background:linear-gradient(180deg,#0d1327,#070a15);
+  border-radius:16px;
+  box-shadow:0 0 20px rgba(0,247,255,.08);
+}
+
+/* Buttons */
+button{
+  display:inline-block;
+  padding:10px 14px;
+  margin-top:10px;
+  background:transparent;
+  color:var(--neon);
+  border:2px solid var(--neon);
+  border-radius:10px;
+  font-size:15px;
+  cursor:pointer;
+  box-shadow:0 0 8px rgba(0,247,255,.08);
+}
+button[type="button"]{line-height:1}
+button:active{transform:translateY(1px)}
+button:focus{outline:none;box-shadow:0 0 0 3px rgba(0,247,255,.12);}
+
+/* Text */
+.neon3d{
+  text-align:left;
+  font-size:18px;
+  margin-bottom:8px;
+  text-shadow:
+    0 0 5px var(--neon),
+    0 0 10px var(--neon),
+    0 0 20px var(--neon2);
+  color:var(--muted);
+}
+
+/* Lists */
+.list{margin-top:10px;padding:0}
+.list ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.item{
+  padding:12px;
+  background:rgba(0,0,0,.4);
+  border-left:4px solid var(--neon);
+  border-radius:10px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.item .meta{line-height:1.1}
+
+/* Cards */
+#map{
+  width:100%;
+  height:220px;
+  border-radius:14px;
+  margin-top:10px;
+  box-shadow:0 0 20px rgba(122,0,255,.18);
+  background:linear-gradient(180deg,#071027,#02040a);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--muted);
+  font-size:14px;
+}
+
+/* form fallback */
+.fallback{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+input[type="text"], input[type="number"]{
+  padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.06);
+  background:transparent;color:var(--txt);
+}
+
+/* small */
+.small{font-size:13px;color:var(--muted)}
+.visually-hidden{
+  position:absolute!important;height:1px;width:1px;overflow:hidden;clip:rect(1px,1px,1px,1px);white-space:nowrap;border:0;padding:0;margin:-1px;
+}
+</style>
+</head>
+<body>
+<header>
+  <span aria-hidden="true">🐱</span> Gato-netPro
+</header>
+
+<main class="container" id="main">
+  <!-- IA -->
+  <section class="section" aria-labelledby="iaHeading">
+    <h2 id="iaHeading" class="neon3d">Assistente IA Local</h2>
+    <button id="btnIA" type="button" aria-describedby="iaStatus">Ligar IA</button>
+    <div id="iaStatus" role="status" aria-live="polite" class="small" style="margin-top:10px">
+      IA desligada
+    </div>
+  </section>
+
+  <!-- Diagnóstico -->
+  <section class="section" aria-labelledby="diagHeading">
+    <h2 id="diagHeading" class="neon3d">Diagnóstico & Reparo</h2>
+    <button id="btnDiag" type="button" aria-describedby="diagLog">Executar Diagnóstico</button>
+    <div id="diagLog" class="list" aria-live="polite" style="margin-top:10px"></div>
+  </section>
+
+  <!-- Roteadores -->
+  <section class="section" aria-labelledby="brandsHeading">
+    <h2 id="brandsHeading" class="neon3d">Integração por Marca</h2>
+    <div class="list" aria-hidden="false">
+      <ul>
+        <li class="item"><span class="meta">TP-Link</span><span class="small">✔</span></li>
+        <li class="item"><span class="meta">Intelbras</span><span class="small">✔</span></li>
+        <li class="item"><span class="meta">Huawei</span><span class="small">✔</span></li>
+        <li class="item"><span class="meta">Mikrotik</span><span class="small">✔</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Dispositivos -->
+  <section class="section" aria-labelledby="devicesHeading">
+    <h2 id="devicesHeading" class="neon3d">Aparelhos Conectados</h2>
+    <div class="list" id="devicesContainer" aria-live="polite">
+      <ul id="devices" aria-label="Lista de aparelhos conectados"></ul>
+    </div>
+  </section>
+
+  <!-- Scanner -->
+  <section class="section" aria-labelledby="scanHeading">
+    <h2 id="scanHeading" class="neon3d">Scanner de Portas (Diagnóstico)</h2>
+    <button id="btnScan" type="button" aria-describedby="scanLog">Iniciar Scan</button>
+    <div id="scanLog" class="list" aria-live="polite" style="margin-top:10px"></div>
+    <p class="small" style="margin-top:8px">Observação: o scanner no cliente é demonstrativo. Scans reais requerem backend/autorização.</p>
+  </section>
+
+  <!-- GPS -->
+  <section class="section" aria-labelledby="mapHeading">
+    <h2 id="mapHeading" class="neon3d">Mapa Técnico</h2>
+    <div id="map" aria-hidden="false" role="region" aria-label="Mapa técnico">
+      Carregando mapa...
+    </div>
+
+    <div id="geoFallback" class="fallback" style="margin-top:8px;display:none">
+      <label for="lat" class="visually-hidden">Latitude</label>
+      <input id="lat" name="lat" type="number" step="any" placeholder="Latitude" />
+      <label for="lon" class="visually-hidden">Longitude</label>
+      <input id="lon" name="lon" type="number" step="any" placeholder="Longitude" />
+      <button id="btnLoadCoords" type="button">Carregar coordenadas</button>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ============================
+   Data / initial state
+   ============================ */
+const aparelhos = [
+  {nome:"Samsung A54", ip:"192.168.0.12"},
+  {nome:"Smart TV LG", ip:"192.168.0.15"},
+  {nome:"Notebook Gamer", ip:"192.168.0.22"}
+];
+
+/* ============================
+   Helpers: safe DOM updates
+   ============================ */
+function addStatus(container, text, level='info'){
+  const div = document.createElement('div');
+  div.className = 'item';
+  const p = document.createElement('div');
+  p.className = 'meta';
+  p.textContent = text;
+  div.appendChild(p);
+  container.prepend(div);
+}
+
+/* ============================
+   IA
+   ============================ */
+const iaBtn = document.getElementById('btnIA');
+const iaStatus = document.getElementById('iaStatus');
+
+iaBtn.addEventListener('click', () => {
+  iaStatus.innerHTML = 'IA ativa ✔\n• Analisando rede\n• Sugestões disponíveis';
+  iaBtn.focus();
+});
+
+/* ============================
+   Diagnóstico
+   ============================ */
+const diagBtn = document.getElementById('btnDiag');
+const diagLog = document.getElementById('diagLog');
+
+diagBtn.addEventListener('click', async () => {
+  diagLog.innerHTML = '';
+  addStatus(diagLog, 'Iniciando diagnóstico...');
+  // Simula passos assíncronos
+  await new Promise(r => setTimeout(r, 500));
+  addStatus(diagLog, '✔ Sinal Wi‑Fi OK');
+  await new Promise(r => setTimeout(r, 250));
+  addStatus(diagLog, '✔ Latência normal');
+  await new Promise(r => setTimeout(r, 250));
+  addStatus(diagLog, '✔ Firmware compatível');
+  diagBtn.focus();
+});
+
+/* ============================
+   Devices list (accessible)
+   ============================ */
+const devicesList = document.getElementById('devices');
+
+function renderDevices(list){
+  devicesList.innerHTML = '';
+  list.forEach((d, idx) => {
+    const li = document.createElement('li');
+    li.className = 'item';
+    li.setAttribute('role','listitem');
+
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    meta.innerHTML = `${d.nome} <div class="small">IP: ${d.ip}</div>`;
+
+    const actions = document.createElement('div');
+    actions.style.display='flex';
+    actions.style.gap='8px';
+
+    const btnDisconnect = document.createElement('button');
+    btnDisconnect.type = 'button';
+    btnDisconnect.className = 'small';
+    btnDisconnect.textContent = 'Desconectar';
+    btnDisconnect.setAttribute('aria-label', `Desconectar ${d.nome} (${d.ip})`);
+    btnDisconnect.addEventListener('click', () => handleDisconnect(d, idx));
+
+    actions.appendChild(btnDisconnect);
+    li.appendChild(meta);
+    li.appendChild(actions);
+    devicesList.appendChild(li);
+  });
+}
+
+function handleDisconnect(device, idx){
+  // Ação simulada: registra no log. Para desconectar de verdade é preciso backend e credenciais do roteador.
+  const text = `Ação: pedido de desconexão enviado para ${device.nome} (${device.ip})`;
+  addStatus(diagLog, text);
+}
+
+/* Inicial render */
+renderDevices(aparelhos);
+
+/* ============================
+   Scanner (simulado)
+   ============================ */
+const scanBtn = document.getElementById('btnScan');
+const scanLog = document.getElementById('scanLog');
+
+scanBtn.addEventListener('click', async () => {
+  scanLog.innerHTML = '';
+  addStatus(scanLog, 'Iniciando scan (simulado)...');
+  await new Promise(r => setTimeout(r, 400));
+  addStatus(scanLog, 'Porta 80 ✔');
+  await new Promise(r => setTimeout(r, 180));
+  addStatus(scanLog, 'Porta 443 ✔');
+  await new Promise(r => setTimeout(r, 120));
+  addStatus(scanLog, 'Porta 53 ✔');
+  scanBtn.focus();
+});
+
+/* ============================
+   Geolocation + Map + fallback
+   ============================ */
+const mapElem = document.getElementById('map');
+const fallback = document.getElementById('geoFallback');
+const btnLoadCoords = document.getElementById('btnLoadCoords');
+const inputLat = document.getElementById('lat');
+const inputLon = document.getElementById('lon');
+
+function setMap(lat, lon){
+  mapElem.innerHTML = '';
+  const iframe = document.createElement('iframe');
+  iframe.width = '100%';
+  iframe.height = '100%';
+  iframe.style.border = '0';
+  iframe.style.borderRadius = '14px';
+  iframe.loading = 'lazy';
+  iframe.title = 'Mapa técnico (Google Maps)';
+  // Note: embedding Google Maps this way is for demo. For production prefer Maps Embed API key or other provider.
+  iframe.src = `https://maps.google.com/maps?q=${encodeURIComponent(lat)},${encodeURIComponent(lon)}&z=15&output=embed`;
+  mapElem.appendChild(iframe);
+}
+
+function showGeoFallback(message){
+  mapElem.textContent = message;
+  fallback.style.display = 'flex';
+}
+
+if ('geolocation' in navigator){
+  navigator.geolocation.getCurrentPosition(pos => {
+    const lat = pos.coords.latitude;
+    const lon = pos.coords.longitude;
+    setMap(lat, lon);
+  }, err => {
+    console.warn('Geolocation error:', err);
+    showGeoFallback('Geolocalização indisponível. Insira coordenadas manualmente.');
+  }, {timeout:8000});
+} else {
+  showGeoFallback('Geolocalização não suportada no navegador. Insira coordenadas manualmente.');
+}
+
+btnLoadCoords.addEventListener('click', () => {
+  const lat = parseFloat(inputLat.value);
+  const lon = parseFloat(inputLon.value);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+    alert('Por favor, insira latitude e longitude válidas.');
+    return;
+  }
+  setMap(lat, lon);
+  btnLoadCoords.focus();
+});
+
+/* Accessibility: enable keyboard activation for list items if needed */
+/* (All real interactive controls are buttons and keyboard-accessible) */
+
+</script>
+</body>
+</html>
